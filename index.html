@@ -7,86 +7,128 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#0b1220; --card:#151f33; --card2:#1c2a44;
-  --text:#e6edf7; --muted:#8aa0c0;
-  --accent:#38bdf8; --accent2:#f472b6; --gold:#fbbf24; --green:#34d399;
-  --border:rgba(255,255,255,.08);
+  /* Красно-черная палитра */
+  --bg: #050505; 
+  --card: #111111; 
+  --card2: #1a1a1a;
+  --text: #f8fafc; 
+  --muted: #a1a1aa;
+  --accent: #ef4444;   /* Яркий красный */
+  --accent-glow: rgba(239, 68, 68, 0.4);
+  --accent2: #f97316;  /* Оранжевый для градиентов */
+  --gold: #fbbf24; 
+  --border: rgba(239, 68, 68, 0.15);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
   background:
-    radial-gradient(1200px 600px at 10% -10%, #1b2a4a 0%, transparent 60%),
-    radial-gradient(900px 500px at 110% 10%, #2a1b3d 0%, transparent 55%),
+    radial-gradient(1000px 500px at 50% -10%, #3f0000 0%, transparent 70%),
     var(--bg);
   color:var(--text); min-height:100vh; padding:24px 16px 64px;
   -webkit-font-smoothing:antialiased;
+  position: relative;
+  overflow-x: hidden;
 }
-.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-.hero{text-align:center;padding:28px 16px 8px}
+
+/* Фоновый паттерн из логотипов (водяные знаки) */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><path d="M60 10 L75 40 L110 45 L85 70 L90 105 L60 90 L30 105 L35 70 L10 45 L45 40 Z" fill="rgba(239,68,68,0.03)" transform="scale(0.8) translate(15,15)"/></svg>');
+  background-repeat: repeat;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px; position:relative; z-index:1}
+
+/* Шапка с логотипом */
+.hero{text-align:center;padding:20px 16px 8px; display:flex; flex-direction:column; align-items:center;}
+.main-logo { width: 90px; height: 90px; margin-bottom: 15px; filter: drop-shadow(0 0 15px var(--accent-glow)); }
 .hero-badge{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--accent);
-  border:1px solid rgba(56,189,248,.4);padding:6px 14px;border-radius:999px;margin-bottom:16px;
-  background:rgba(56,189,248,.08)}
-.hero h1{font-size:clamp(36px,7vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1}
+  border:1px solid rgba(239,68,68,.4);padding:6px 14px;border-radius:999px;margin-bottom:16px;
+  background:rgba(239,68,68,.1); font-weight: 700;}
+.hero h1{font-size:clamp(36px,7vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1; text-transform: uppercase;}
 .hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.hero .sub{color:var(--muted);margin-top:10px;font-size:15px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+  -webkit-background-clip:text;background-clip:text;color:transparent; text-shadow: 0 0 30px var(--accent-glow);}
+.hero .sub{color:var(--muted);margin-top:10px;font-size:15px; letter-spacing: 2px; text-transform: uppercase;}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px; width: 100%;}
 .kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
-  border-radius:16px;padding:18px 10px}
+  border-radius:16px;padding:18px 10px; position: relative; overflow: hidden;}
+.kpi::before { content:""; position:absolute; top:0; left:0; width:100%; height:2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
 .kpi-num{font-size:clamp(22px,3.4vw,32px);font-weight:800;
-  background:linear-gradient(180deg,#fff,#9cc7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  background:linear-gradient(180deg,#fff,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .kpi-lab{font-size:12px;color:var(--muted);margin-top:6px}
+
 .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
-  border-radius:20px;padding:22px}
+  border-radius:20px;padding:22px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  position: relative; overflow: hidden;}
+/* Водяной знак логотипа в карточках */
+.card::after {
+  content: ""; position: absolute; right: -30px; bottom: -30px; width: 150px; height: 150px;
+  background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 5 L60 35 L90 40 L65 60 L75 90 L50 75 L25 90 L35 60 L10 40 L40 35 Z" fill="rgba(239,68,68,0.05)"/></svg>');
+  background-size: contain; background-repeat: no-repeat; pointer-events: none; z-index: 0;
+}
+.card > * { position: relative; z-index: 1; }
+
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.card-head h2{font-size:19px;font-weight:700}
+.card-head h2{font-size:19px;font-weight:700; text-transform: uppercase; letter-spacing: 1px; border-left: 4px solid var(--accent); padding-left: 10px;}
 .hint{color:var(--muted);font-size:13px;margin:-8px 0 14px}
-.toggle{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px;gap:4px}
+.toggle{display:flex;background:rgba(0,0,0,.5);border-radius:999px;padding:4px;gap:4px; border: 1px solid var(--border);}
 .toggle button{background:transparent;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;
   cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
-.toggle button.active{background:var(--accent);color:#04223a}
+.toggle button.active{background:var(--accent);color:#fff; box-shadow: 0 0 15px var(--accent-glow);}
 .chart-wrap{position:relative;height:320px}
 select{background:var(--card);color:var(--text);border:1px solid var(--border);
-  padding:10px 14px;border-radius:12px;font-size:14px;outline:none;cursor:pointer;min-width:220px}
-select:focus{border-color:var(--accent)}
+  padding:10px 14px;border-radius:12px;font-size:14px;outline:none;cursor:pointer;min-width:220px; transition: 0.3s;}
+select:focus{border-color:var(--accent); box-shadow: 0 0 10px var(--accent-glow);}
+
 .top5{display:flex;flex-direction:column;gap:10px}
-.top-item{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.03);
-  border:1px solid var(--border);border-radius:14px;padding:12px 16px;transition:.2s}
-.top-item:hover{transform:translateX(4px);border-color:rgba(56,189,248,.4)}
+.top-item{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:12px 16px;transition:.3s}
+.top-item:hover{transform:translateX(6px);border-color:var(--accent); background: rgba(239,68,68,.05); box-shadow: 0 5px 15px rgba(0,0,0,0.3);}
 .top-medal{font-size:22px;width:34px;text-align:center;font-weight:800;color:var(--muted)}
-.top-item:nth-child(1) .top-medal{color:var(--gold)}
+.top-item:nth-child(1) .top-medal{color:var(--gold); filter: drop-shadow(0 0 5px rgba(251,191,36,0.5));}
+.top-item:nth-child(2) .top-medal{color:#e2e8f0}
+.top-item:nth-child(3) .top-medal{color:#b45309}
 .top-info{flex:1;min-width:0}
 .top-name{font-weight:700;font-size:15px}
 .top-sub{font-size:12px;color:var(--muted);margin-top:2px}
-.top-val{font-size:22px;font-weight:800;color:var(--accent)}
+.top-val{font-size:24px;font-weight:800;color:var(--accent); text-shadow: 0 0 10px var(--accent-glow);}
+
 .person-card{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
 .person-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:12px}
-.stat-num{font-size:22px;font-weight:800;color:var(--accent)}
+.stat{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:12px}
+.stat-num{font-size:22px;font-weight:800;color:var(--text)}
 .stat-lab{font-size:12px;color:var(--muted);margin-top:2px}
 .spark-wrap{position:relative;height:200px}
 .badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .badge{display:flex;align-items:center;gap:8px;border:1px solid var(--c);
-  background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:12px;padding:8px 12px;font-size:13px}
+  background:color-mix(in srgb,var(--c) 15%, transparent);border-radius:12px;padding:8px 12px;font-size:13px}
 .badge-icon{font-size:16px}
-.badge b{color:var(--c)}
+.badge b{color:var(--c); text-shadow: 0 0 8px color-mix(in srgb, var(--c) 40%, transparent);}
 .badge small{color:var(--muted);font-size:11px;display:block}
+
 .muted{color:var(--muted);font-size:14px}
 .heat-wrap{overflow-x:auto;border-radius:12px}
 .heatmap{border-collapse:separate;border-spacing:4px;width:100%;min-width:720px}
 .heatmap th{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0;text-align:center}
 .heatmap td{text-align:center;font-size:12px;font-weight:700;color:#fff;
   border-radius:8px;padding:8px 0;min-width:38px;transition:.15s}
-.heatmap td:hover{outline:2px solid var(--accent);cursor:default}
+.heatmap td:hover{outline:2px solid var(--accent);cursor:default; transform: scale(1.1);}
 .heatmap .name-col{text-align:left;padding-left:10px;color:var(--text);
   font-weight:600;font-size:12px;white-space:nowrap;background:transparent!important}
-.heatmap .sum{color:var(--accent);font-weight:800;background:rgba(56,189,248,.1)!important}
+.heatmap .sum{color:var(--accent);font-weight:800;background:rgba(239,68,68,.1)!important; border: 1px solid rgba(239,68,68,.2);}
+
 .insights ul{list-style:none;display:flex;flex-direction:column;gap:10px}
-.insights li{background:rgba(255,255,255,.03);border-left:3px solid var(--accent);
+.insights li{background:rgba(255,255,255,.02);border-left:3px solid var(--accent);
   border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.45}
 .insights li b{color:var(--accent)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 16px; border-top: 1px solid rgba(255,255,255,.05); margin-top: 20px;}
+
 @media(max-width:720px){
   .kpis{grid-template-columns:repeat(2,1fr)}
   .person-card{grid-template-columns:1fr}
@@ -97,9 +139,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 <body>
 <div class="wrap">
   <header class="hero">
+    <!-- Векторный логотип (можно заменить на <img src="logo.png" class="main-logo">) -->
+    <svg class="main-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 5 L60 35 L90 40 L65 60 L75 90 L50 75 L25 90 L35 60 L10 40 L40 35 Z" fill="#ef4444" />
+      <path d="M50 15 L57 36 L78 39 L62 53 L68 74 L50 64 L32 74 L38 53 L22 39 L43 36 Z" fill="#1a1a1a" />
+      <text x="50" y="54" font-family="Arial, sans-serif" font-size="12" font-weight="900" fill="#ef4444" text-anchor="middle" letter-spacing="1">ВОСТОК</text>
+    </svg>
+    
     <div class="hero-badge">ГОДОВОЙ ОТЧЁТ</div>
     <h1>RECAP <span>2026</span></h1>
-    <p class="sub">ПК «Восток» · посещаемость тренировок</p>
+    <p class="sub">Посещаемость тренировок</p>
     <div class="kpis">
       <div class="kpi"><div class="kpi-num" id="kpi-train">0</div><div class="kpi-lab">тренировок</div></div>
       <div class="kpi"><div class="kpi-num" id="kpi-visits">0</div><div class="kpi-lab">посещений</div></div>
@@ -138,7 +187,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 
   <section class="card">
     <div class="card-head"><h2>Тепловая карта</h2></div>
-    <p class="hint">Чем ярче клетка — тем больше посещений в этом месяце</p>
+    <p class="hint">Чем ярче красная клетка — тем больше посещений в этом месяце</p>
     <div class="heat-wrap"><table id="heatmap" class="heatmap"></table></div>
   </section>
 
@@ -148,7 +197,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
   </section>
 
   <footer>
-    <p>Данные: Google Sheets · 153 тренировки · 616 посещений. Опечатки в исходной таблице сведены к единым именам.</p>
+    <p>ПК «ВОСТОК» · 2026 · 153 тренировки · 616 посещений.</p>
   </footer>
 </div>
 
@@ -181,7 +230,7 @@ const rawPeople = [
   {name:'Смоляков Андрей',            data:[ 0, 3, 2, 3, 2, 0, 0, 0, 0, 0, 0, 0]}
 ];
 
-/* ================= РАСЧЁТЫ ================= */
+/* ================= РАСЧЕТЫ ================= */
 const people = rawPeople.map(p => {
   const total = p.data.reduce((a,b)=>a+b,0);
   const activeMonths = p.data.filter(v=>v>0).length;
@@ -199,12 +248,13 @@ const people = rawPeople.map(p => {
   const cv = mean ? Math.sqrt(variance)/mean : 0;
 
   const badges = [];
+  // Изменил цвета бейджей, чтобы они сочетались с красно-черной темой
   if(total>=50) badges.push({t:'Марафонец', d:'50+ посещений за год', c:'#fbbf24', icon:'🏅'});
-  if(activeMonths===12) badges.push({t:'Железный участник', d:'Был в каждом месяце', c:'#38bdf8', icon:'🛡️'});
+  if(activeMonths===12) badges.push({t:'Железный участник', d:'Был в каждом месяце', c:'#ef4444', icon:'🛡️'});
   if(maxVal>=9) badges.push({t:'Спринтер', d:'9+ посещений за месяц', c:'#f472b6', icon:'⚡'});
   if(p.data[6]+p.data[7]>=5) badges.push({t:'Летний боец', d:'Активен в июле–августе', c:'#34d399', icon:'☀️'});
   if(returning) badges.push({t:'Возвращение', d:'Вернулся после паузы 3+ мес.', c:'#a78bfa', icon:'🔄'});
-  if(activeMonths>=10 && cv<0.35 && total>=20) badges.push({t:'Стабильность', d:'Ровный график весь год', c:'#60a5fa', icon:'📈'});
+  if(activeMonths>=10 && cv<0.35 && total>=20) badges.push({t:'Стабильность', d:'Ровный график весь год', c:'#38bdf8', icon:'📈'});
 
   return {...p, total, activeMonths, maxVal, bestMonth, streak, badges, cv};
 }).sort((a,b)=>b.total-a.total);
@@ -235,20 +285,22 @@ let monthlyChart;
 function renderMonthly(mode){
   const data = mode==='total' ? monthlyTotals : monthlyAverages;
   const label = mode==='total' ? 'Посещений' : 'Чел. на тренировку';
-  const color = mode==='total' ? 'rgba(56,189,248,.8)' : 'rgba(244,114,182,.8)';
+  // Красная палитра для графика
+  const color = mode==='total' ? 'rgba(239, 68, 68, 0.8)' : 'rgba(249, 115, 22, 0.8)'; 
+  
   if(monthlyChart) monthlyChart.destroy();
   monthlyChart = new Chart(document.getElementById('monthlyChart'), {
     type:'bar',
-    data:{labels:months, datasets:[{label, data, backgroundColor:color, borderRadius:8, maxBarThickness:46}]},
+    data:{labels:months, datasets:[{label, data, backgroundColor:color, borderRadius:6, maxBarThickness:46}]},
     options:{
       plugins:{
         legend:{display:false},
-        tooltip:{backgroundColor:'#1c2a44', titleColor:'#e6edf7', bodyColor:'#e6edf7',
-          borderColor:'rgba(56,189,248,.4)', borderWidth:1, padding:10, cornerRadius:10}
+        tooltip:{backgroundColor:'#111', titleColor:'#ef4444', bodyColor:'#fff',
+          borderColor:'rgba(239,68,68,.4)', borderWidth:1, padding:10, cornerRadius:10}
       },
       scales:{
-        x:{grid:{display:false}, ticks:{color:'#8aa0c0', font:{size:12}}},
-        y:{grid:{color:'rgba(255,255,255,.06)'}, ticks:{color:'#8aa0c0', font:{size:12}}, beginAtZero:true}
+        x:{grid:{display:false}, ticks:{color:'#a1a1aa', font:{size:12}}},
+        y:{grid:{color:'rgba(255,255,255,.05)'}, ticks:{color:'#a1a1aa', font:{size:12}}, beginAtZero:true}
       },
       maintainAspectRatio:false,
       animation:{duration:900}
@@ -289,7 +341,7 @@ let spark;
 function renderPerson(idx){
   const p = people[idx];
   document.getElementById('personStats').innerHTML = `
-    <div class="stat"><div class="stat-num">${p.total}</div><div class="stat-lab">посещений за год</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--accent)">${p.total}</div><div class="stat-lab">посещений за год</div></div>
     <div class="stat"><div class="stat-num">${(p.total/totalTrainings*100).toFixed(1)}%</div><div class="stat-lab">от всех тренировок</div></div>
     <div class="stat"><div class="stat-num">${p.bestMonth}</div><div class="stat-lab">лучший месяц (${p.maxVal})</div></div>
     <div class="stat"><div class="stat-num">${p.streak}</div><div class="stat-lab">серия месяцев подряд</div></div>
@@ -307,11 +359,11 @@ function renderPerson(idx){
   if(spark) spark.destroy();
   spark = new Chart(document.getElementById('sparkChart'), {
     type:'bar',
-    data:{labels:months, datasets:[{data:p.data, backgroundColor:'rgba(56,189,248,.75)', borderRadius:5, maxBarThickness:22}]},
+    data:{labels:months, datasets:[{data:p.data, backgroundColor:'rgba(239, 68, 68, 0.7)', borderRadius:4, maxBarThickness:22}]},
     options:{
-      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#1c2a44', titleColor:'#e6edf7', bodyColor:'#e6edf7', cornerRadius:8}},
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#111', titleColor:'#ef4444', bodyColor:'#fff', cornerRadius:8}},
       scales:{
-        x:{grid:{display:false}, ticks:{color:'#8aa0c0', font:{size:10}}},
+        x:{grid:{display:false}, ticks:{color:'#a1a1aa', font:{size:10}}},
         y:{display:false, beginAtZero:true}
       },
       maintainAspectRatio:false,
@@ -329,8 +381,9 @@ let html = '<thead><tr><th class="name-col">Участник</th>' +
 people.forEach(p=>{
   html += `<tr><td class="name-col">${p.name}</td>`;
   p.data.forEach((v,i)=>{
-    const alpha = v===0 ? 0 : Math.sqrt(v/maxCell)*0.92;
-    const bg = v===0 ? 'rgba(255,255,255,.03)' : `rgba(56,189,248,${alpha})`;
+    const alpha = v===0 ? 0 : Math.sqrt(v/maxCell)*0.9;
+    // Сменили цвет тепловой карты на красный
+    const bg = v===0 ? 'rgba(255,255,255,.03)' : `rgba(239,68,68,${alpha})`;
     html += `<td style="background:${bg}" title="${p.name} · ${months[i]} · ${v}">${v||''}</td>`;
   });
   html += `<td class="sum">${p.total}</td></tr>`;
