@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECAP 2026 · ПК «Восток»</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0b1220; --card:#151f33; --card2:#1c2a44;
+  --text:#e6edf7; --muted:#8aa0c0;
+  --accent:#38bdf8; --accent2:#f472b6; --gold:#fbbf24; --green:#34d399;
+  --border:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #1b2a4a 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #2a1b3d 0%, transparent 55%),
+    var(--bg);
+  color:var(--text); min-height:100vh; padding:24px 16px 64px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.hero{text-align:center;padding:28px 16px 8px}
+.hero-badge{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--accent);
+  border:1px solid rgba(56,189,248,.4);padding:6px 14px;border-radius:999px;margin-bottom:16px;
+  background:rgba(56,189,248,.08)}
+.hero h1{font-size:clamp(36px,7vw,64px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{color:var(--muted);margin-top:10px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:16px;padding:18px 10px}
+.kpi-num{font-size:clamp(22px,3.4vw,32px);font-weight:800;
+  background:linear-gradient(180deg,#fff,#9cc7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi-lab{font-size:12px;color:var(--muted);margin-top:6px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);
+  border-radius:20px;padding:22px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card-head h2{font-size:19px;font-weight:700}
+.hint{color:var(--muted);font-size:13px;margin:-8px 0 14px}
+.toggle{display:flex;background:rgba(0,0,0,.25);border-radius:999px;padding:4px;gap:4px}
+.toggle button{background:transparent;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;
+  cursor:pointer;font-size:13px;font-weight:600;transition:.2s}
+.toggle button.active{background:var(--accent);color:#04223a}
+.chart-wrap{position:relative;height:320px}
+select{background:var(--card);color:var(--text);border:1px solid var(--border);
+  padding:10px 14px;border-radius:12px;font-size:14px;outline:none;cursor:pointer;min-width:220px}
+select:focus{border-color:var(--accent)}
+.top5{display:flex;flex-direction:column;gap:10px}
+.top-item{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.03);
+  border:1px solid var(--border);border-radius:14px;padding:12px 16px;transition:.2s}
+.top-item:hover{transform:translateX(4px);border-color:rgba(56,189,248,.4)}
+.top-medal{font-size:22px;width:34px;text-align:center;font-weight:800;color:var(--muted)}
+.top-item:nth-child(1) .top-medal{color:var(--gold)}
+.top-info{flex:1;min-width:0}
+.top-name{font-weight:700;font-size:15px}
+.top-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.top-val{font-size:22px;font-weight:800;color:var(--accent)}
+.person-card{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center}
+.person-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:12px}
+.stat-num{font-size:22px;font-weight:800;color:var(--accent)}
+.stat-lab{font-size:12px;color:var(--muted);margin-top:2px}
+.spark-wrap{position:relative;height:200px}
+.badges{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.badge{display:flex;align-items:center;gap:8px;border:1px solid var(--c);
+  background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:12px;padding:8px 12px;font-size:13px}
+.badge-icon{font-size:16px}
+.badge b{color:var(--c)}
+.badge small{color:var(--muted);font-size:11px;display:block}
+.muted{color:var(--muted);font-size:14px}
+.heat-wrap{overflow-x:auto;border-radius:12px}
+.heatmap{border-collapse:separate;border-spacing:4px;width:100%;min-width:720px}
+.heatmap th{font-size:11px;color:var(--muted);font-weight:600;padding:4px 0;text-align:center}
+.heatmap td{text-align:center;font-size:12px;font-weight:700;color:#fff;
+  border-radius:8px;padding:8px 0;min-width:38px;transition:.15s}
+.heatmap td:hover{outline:2px solid var(--accent);cursor:default}
+.heatmap .name-col{text-align:left;padding-left:10px;color:var(--text);
+  font-weight:600;font-size:12px;white-space:nowrap;background:transparent!important}
+.heatmap .sum{color:var(--accent);font-weight:800;background:rgba(56,189,248,.1)!important}
+.insights ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+.insights li{background:rgba(255,255,255,.03);border-left:3px solid var(--accent);
+  border-radius:8px;padding:12px 16px;font-size:14px;line-height:1.45}
+.insights li b{color:var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:720px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .person-card{grid-template-columns:1fr}
+  .chart-wrap{height:260px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-badge">ГОДОВОЙ ОТЧЁТ</div>
+    <h1>RECAP <span>2026</span></h1>
+    <p class="sub">ПК «Восток» · посещаемость тренировок</p>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-num" id="kpi-train">0</div><div class="kpi-lab">тренировок</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpi-visits">0</div><div class="kpi-lab">посещений</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpi-avg">0</div><div class="kpi-lab">чел. / тренировку</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpi-people">0</div><div class="kpi-lab">участников</div></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Динамика по месяцам</h2>
+      <div class="toggle">
+        <button class="active" data-mode="total">Посещения</button>
+        <button data-mode="avg">Среднее на тренировку</button>
+      </div>
+    </div>
+    <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Топ-5 за год</h2></div>
+    <div id="top5" class="top5"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Личная карточка</h2>
+      <select id="personSelect"></select>
+    </div>
+    <div class="person-card">
+      <div class="person-stats" id="personStats"></div>
+      <div class="spark-wrap"><canvas id="sparkChart"></canvas></div>
+      <div class="badges" id="personBadges"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Тепловая карта</h2></div>
+    <p class="hint">Чем ярче клетка — тем больше посещений в этом месяце</p>
+    <div class="heat-wrap"><table id="heatmap" class="heatmap"></table></div>
+  </section>
+
+  <section class="card insights">
+    <div class="card-head"><h2>Инсайты года</h2></div>
+    <ul id="insightsList"></ul>
+  </section>
+
+  <footer>
+    <p>Данные: Google Sheets · 153 тренировки · 616 посещений. Опечатки в исходной таблице сведены к единым именам.</p>
+  </footer>
+</div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const trainCounts = [10,12,14,15,19,12,13,14,12,14,9,9];
+const totalTrainings = trainCounts.reduce((a,b)=>a+b,0);
+
+const rawPeople = [
+  {name:'Пручай Кирилл',              data:[10, 9, 8,11, 9, 9, 7, 6, 8, 9, 6, 3]},
+  {name:'Загурский Андрей',           data:[ 9,10, 9,10,10, 9, 6, 4, 8, 9, 8, 2]},
+  {name:'Баклушин Александр',         data:[ 7,12, 4, 4, 8, 5, 3, 1, 4, 6, 5, 2]},
+  {name:'Ярчевский Дмитрий',          data:[ 6, 6, 7, 4, 8, 6, 1, 2, 2, 4, 4, 1]},
+  {name:'Анников Ростислав',          data:[ 4, 8, 8, 0, 1, 1, 0, 0, 8, 6, 6, 2]},
+  {name:'Боченко Николай',            data:[ 6, 6, 3, 5, 8, 2, 1, 0, 4, 1, 2, 1]},
+  {name:'Маркова Галина',             data:[ 4, 5, 6, 3, 4, 3, 4, 2, 1, 3, 2, 0]},
+  {name:'Холодов Илья',               data:[ 1, 7, 3, 0, 1, 6, 1, 3, 3, 2, 6, 1]},
+  {name:'Инжиевский Максимилиан',     data:[ 5, 5, 6, 1, 0, 0, 0, 0, 0, 0, 2, 2]},
+  {name:'Хван Владимир',              data:[ 2, 5, 3, 1, 4, 2, 1, 0, 0, 1, 1, 1]},
+  {name:'Орел Сергей',                data:[ 4, 5, 4, 0, 3, 3, 1, 2, 3, 1, 0, 0]},
+  {name:'Романов Виталий',            data:[ 3, 3, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0]},
+  {name:'Трембовлев Денис',           data:[ 1, 3, 2, 2, 4, 2, 1, 0, 0, 0, 0, 0]},
+  {name:'Хван Александр',             data:[ 2, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+  {name:'Цхай Анатолий',              data:[ 1, 3, 3, 0, 3, 2, 2, 2, 1, 0, 0, 0]},
+  {name:'Гуторов Артур',              data:[ 1, 4, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]},
+  {name:'Мантулин Антон',             data:[ 1, 2, 2, 4, 4, 2, 2, 0, 0, 0, 0, 0]},
+  {name:'Виталий Оселедец',           data:[ 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 2]},
+  {name:'Эвелина',                    data:[ 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+  {name:'Смоляков Андрей',            data:[ 0, 3, 2, 3, 2, 0, 0, 0, 0, 0, 0, 0]}
+];
+
+/* ================= РАСЧЁТЫ ================= */
+const people = rawPeople.map(p => {
+  const total = p.data.reduce((a,b)=>a+b,0);
+  const activeMonths = p.data.filter(v=>v>0).length;
+  const maxVal = Math.max(...p.data);
+  const bestMonth = months[p.data.indexOf(maxVal)];
+  let cur=0, streak=0;
+  p.data.forEach(v=>{ if(v>0){cur++; if(cur>streak)streak=cur;} else cur=0; });
+  let zeroRun=0, returning=false;
+  for(let i=0;i<12;i++){
+    if(p.data[i]===0) zeroRun++;
+    else { if(zeroRun>=3 && i>zeroRun) returning=true; zeroRun=0; }
+  }
+  const mean = total/12;
+  const variance = p.data.reduce((s,v)=>s+(v-mean)**2,0)/12;
+  const cv = mean ? Math.sqrt(variance)/mean : 0;
+
+  const badges = [];
+  if(total>=50) badges.push({t:'Марафонец', d:'50+ посещений за год', c:'#fbbf24', icon:'🏅'});
+  if(activeMonths===12) badges.push({t:'Железный участник', d:'Был в каждом месяце', c:'#38bdf8', icon:'🛡️'});
+  if(maxVal>=9) badges.push({t:'Спринтер', d:'9+ посещений за месяц', c:'#f472b6', icon:'⚡'});
+  if(p.data[6]+p.data[7]>=5) badges.push({t:'Летний боец', d:'Активен в июле–августе', c:'#34d399', icon:'☀️'});
+  if(returning) badges.push({t:'Возвращение', d:'Вернулся после паузы 3+ мес.', c:'#a78bfa', icon:'🔄'});
+  if(activeMonths>=10 && cv<0.35 && total>=20) badges.push({t:'Стабильность', d:'Ровный график весь год', c:'#60a5fa', icon:'📈'});
+
+  return {...p, total, activeMonths, maxVal, bestMonth, streak, badges, cv};
+}).sort((a,b)=>b.total-a.total);
+
+const totalVisits = people.reduce((s,p)=>s+p.total,0);
+const monthlyTotals = months.map((_,i)=>people.reduce((s,p)=>s+p.data[i],0));
+const monthlyAverages = monthlyTotals.map((v,i)=>+(v/trainCounts[i]).toFixed(2));
+
+/* ================= KPI АНИМАЦИЯ ================= */
+function animate(el, target, decimals=0, dur=1500){
+  const start = performance.now();
+  function step(t){
+    const p = Math.min((t-start)/dur,1);
+    const e = 1-Math.pow(1-p,3);
+    const val = target*e;
+    el.textContent = decimals ? val.toFixed(decimals) : Math.round(val).toLocaleString('ru-RU');
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+animate(document.getElementById('kpi-train'), totalTrainings);
+animate(document.getElementById('kpi-visits'), totalVisits);
+animate(document.getElementById('kpi-avg'), totalVisits/totalTrainings, 2);
+animate(document.getElementById('kpi-people'), people.length);
+
+/* ================= ГРАФИК ПО МЕСЯЦАМ ================= */
+let monthlyChart;
+function renderMonthly(mode){
+  const data = mode==='total' ? monthlyTotals : monthlyAverages;
+  const label = mode==='total' ? 'Посещений' : 'Чел. на тренировку';
+  const color = mode==='total' ? 'rgba(56,189,248,.8)' : 'rgba(244,114,182,.8)';
+  if(monthlyChart) monthlyChart.destroy();
+  monthlyChart = new Chart(document.getElementById('monthlyChart'), {
+    type:'bar',
+    data:{labels:months, datasets:[{label, data, backgroundColor:color, borderRadius:8, maxBarThickness:46}]},
+    options:{
+      plugins:{
+        legend:{display:false},
+        tooltip:{backgroundColor:'#1c2a44', titleColor:'#e6edf7', bodyColor:'#e6edf7',
+          borderColor:'rgba(56,189,248,.4)', borderWidth:1, padding:10, cornerRadius:10}
+      },
+      scales:{
+        x:{grid:{display:false}, ticks:{color:'#8aa0c0', font:{size:12}}},
+        y:{grid:{color:'rgba(255,255,255,.06)'}, ticks:{color:'#8aa0c0', font:{size:12}}, beginAtZero:true}
+      },
+      maintainAspectRatio:false,
+      animation:{duration:900}
+    }
+  });
+}
+renderMonthly('total');
+document.querySelectorAll('.toggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.toggle button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderMonthly(b.dataset.mode);
+  });
+});
+
+/* ================= ТОП-5 ================= */
+const medals = ['🥇','🥈','🥉','4','5'];
+document.getElementById('top5').innerHTML = people.slice(0,5).map((p,i)=>`
+  <div class="top-item">
+    <div class="top-medal">${medals[i]}</div>
+    <div class="top-info">
+      <div class="top-name">${p.name}</div>
+      <div class="top-sub">${p.activeMonths} активных месяцев · лучший: ${p.bestMonth} (${p.maxVal})</div>
+    </div>
+    <div class="top-val">${p.total}</div>
+  </div>
+`).join('');
+
+/* ================= ЛИЧНАЯ КАРТОЧКА ================= */
+const select = document.getElementById('personSelect');
+people.forEach((p,i)=>{
+  const opt = document.createElement('option');
+  opt.value = i; opt.textContent = p.name;
+  select.appendChild(opt);
+});
+
+let spark;
+function renderPerson(idx){
+  const p = people[idx];
+  document.getElementById('personStats').innerHTML = `
+    <div class="stat"><div class="stat-num">${p.total}</div><div class="stat-lab">посещений за год</div></div>
+    <div class="stat"><div class="stat-num">${(p.total/totalTrainings*100).toFixed(1)}%</div><div class="stat-lab">от всех тренировок</div></div>
+    <div class="stat"><div class="stat-num">${p.bestMonth}</div><div class="stat-lab">лучший месяц (${p.maxVal})</div></div>
+    <div class="stat"><div class="stat-num">${p.streak}</div><div class="stat-lab">серия месяцев подряд</div></div>
+    <div class="stat"><div class="stat-num">${p.activeMonths}/12</div><div class="stat-lab">активных месяцев</div></div>
+    <div class="stat"><div class="stat-num">${(p.cv*100).toFixed(0)}%</div><div class="stat-lab">вариативность</div></div>
+  `;
+
+  document.getElementById('personBadges').innerHTML = p.badges.length
+    ? p.badges.map(b=>`<span class="badge" style="--c:${b.c}">
+        <span class="badge-icon">${b.icon}</span>
+        <span><b>${b.t}</b><small>${b.d}</small></span>
+      </span>`).join('')
+    : '<span class="muted">Пока без бейджей — но всё впереди!</span>';
+
+  if(spark) spark.destroy();
+  spark = new Chart(document.getElementById('sparkChart'), {
+    type:'bar',
+    data:{labels:months, datasets:[{data:p.data, backgroundColor:'rgba(56,189,248,.75)', borderRadius:5, maxBarThickness:22}]},
+    options:{
+      plugins:{legend:{display:false}, tooltip:{backgroundColor:'#1c2a44', titleColor:'#e6edf7', bodyColor:'#e6edf7', cornerRadius:8}},
+      scales:{
+        x:{grid:{display:false}, ticks:{color:'#8aa0c0', font:{size:10}}},
+        y:{display:false, beginAtZero:true}
+      },
+      maintainAspectRatio:false,
+      animation:{duration:600}
+    }
+  });
+}
+select.addEventListener('change', ()=> renderPerson(+select.value));
+renderPerson(0);
+
+/* ================= ТЕПЛОВАЯ КАРТА ================= */
+const maxCell = Math.max(...people.flatMap(p=>p.data));
+let html = '<thead><tr><th class="name-col">Участник</th>' +
+  months.map(m=>`<th>${m}</th>`).join('') + '<th>Σ</th></tr></thead><tbody>';
+people.forEach(p=>{
+  html += `<tr><td class="name-col">${p.name}</td>`;
+  p.data.forEach((v,i)=>{
+    const alpha = v===0 ? 0 : Math.sqrt(v/maxCell)*0.92;
+    const bg = v===0 ? 'rgba(255,255,255,.03)' : `rgba(56,189,248,${alpha})`;
+    html += `<td style="background:${bg}" title="${p.name} · ${months[i]} · ${v}">${v||''}</td>`;
+  });
+  html += `<td class="sum">${p.total}</td></tr>`;
+});
+html += '</tbody>';
+document.getElementById('heatmap').innerHTML = html;
+
+/* ================= ИНСАЙТЫ ================= */
+const insights = [
+  `Пик года — <b>февраль</b>: 96 посещений (8,0 чел. на тренировку).`,
+  `Летний провал: <b>июль–август</b> — 30 и 24 посещения (2,3 и 1,7 чел. на тренировку).`,
+  `Декабрь — минимум года: 17 посещений (1,9 чел. на тренировку).`,
+  `Ядро клуба — <b>Пручай Кирилл</b> и <b>Загурский Андрей</b>: 189 посещений вместе, это 31% от всех.`,
+  `6 человек посетили меньше 15 тренировок за год — зона внимания.`,
+  `Самая длинная серия — <b>12 месяцев подряд</b> у Пручая и Загурского.`,
+  `У Анникова, Баклушина и Хван Владимира — выраженные паузы и возвращения: это ресурс для мотивационной работы.`
+];
+document.getElementById('insightsList').innerHTML = insights.map(t=>`<li>${t}</li>`).join('');
+</script>
+</body>
+</html>
